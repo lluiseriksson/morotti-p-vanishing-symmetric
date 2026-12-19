@@ -1,0 +1,37 @@
+import MorottiPVanishing
+
+#print axioms MorottiPVanishing.chooseNat_mul_succ
+#print axioms MorottiPVanishing.chooseNat_pos
+#print axioms MorottiPVanishing.odd_a0_binom_step_pos
+#print axioms MorottiPVanishing.shifted_beta_unique_mult
+#print axioms MorottiPVanishing.smallest_part_hook_neg
+#print axioms MorottiPVanishing.frob2_rect_pos
+#print axioms MorottiPVanishing.a2_impossible
+#print axioms MorottiPVanishing.a3_m1_zero
+#print axioms MorottiPVanishing.a3_m1_ge4
+#print axioms MorottiPVanishing.a4_four_disc_upper
+#print axioms MorottiPVanishing.a4_four_disc_lower
+#print axioms MorottiPVanishing.a4_no_square_ge5
+#print axioms MorottiPVanishing.a4_m1_eq_0
+#print axioms MorottiPVanishing.a4_m1_eq_2
+#print axioms MorottiPVanishing.a4_m1_eq_1_unique
+#print axioms MorottiPVanishing.a4_m1_eq_4_m4_neg
+#print axioms MorottiPVanishing.a4_p5_pieri_sum_ne_zero
+#print axioms MorottiPVanishing.a5_m1_ge5_forces_500
+#print axioms MorottiPVanishing.a5_m1_eq4_forces_402
+#print axioms MorottiPVanishing.a5_m1_eq4_eq22_neg
+#print axioms MorottiPVanishing.a5_complete_enum_eq_6
+#print axioms MorottiPVanishing.a5_complete_enum_sum_le_5
+#print axioms MorottiPVanishing.a5_eq22_m1_le3_bound
+#print axioms MorottiPVanishing.a6_D_shift_neg
+#print axioms MorottiPVanishing.a6_D_neg_ge7
+#print axioms MorottiPVanishing.a6_q_neg_u_le_zero
+#print axioms MorottiPVanishing.a6_q_neg_u_pos
+#print axioms MorottiPVanishing.a6_deg_00
+#print axioms MorottiPVanishing.a6_deg_11
+#print axioms MorottiPVanishing.a6_deg_21_killed
+#print axioms MorottiPVanishing.a6_deg_30
+#print axioms MorottiPVanishing.a6_nondeg_table_len
+#print axioms MorottiPVanishing.a6_nondeg_all_killed
+#print axioms MorottiPVanishing.a6_m4_neg_of_m2_ge_22
+#print axioms MorottiPVanishing.a6_complete_enum_eq_18

@@ -1,0 +1,6 @@
+name = "morotti-p-vanishing-symmetric"
+defaultTargets = ["MorottiPVanishing"]
+
+[[lean_lib]]
+name = "MorottiPVanishing"
+leanOptions = { warningAsError = true }

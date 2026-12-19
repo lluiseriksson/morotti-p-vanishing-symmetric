@@ -1,0 +1,602 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xurl,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Resolution of Morotti's $p$-Vanishing Conjecture for $p \in \{5,7\}$ and All Residues $n \bmod p \le 6$, with Universal Frobenius-Rank-2 Obstructions for All Primes $p \ge 5$}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A conjugacy class of the symmetric group $S_n$ labeled by a partition $\mu = (c_1,\dots,c_h) \vdash n$ is called $p$-vanishing (for a prime $p$) if every irreducible character $\chi^\alpha$ of $S_n$ with $p \mid \deg(\chi^\alpha)$ vanishes on $\mu$. Answering a question posed by Navarro to Olsson in December~2010, Morotti (\emph{J.\ Algebra} \textbf{450} (2016), 349 to 383; arXiv:1409.8108v2) classified all $2$-vanishing and $3$-vanishing partitions, proved that every partition of $p$-adic type is $p$-vanishing (Corollary~1.5, building on her 2015 paper), and conjectured that for every prime $p \ge 5$ a partition is $p$-vanishing if and only if it is of $p$-adic type (Conjecture~1.7), proving this equivalent to the inequality $\sum_{i: c_i < a_0} c_i \le a_0$ where $a_0 = n \bmod p$ (Conjecture~1.8, Theorem~1.9).
+
+In this paper we establish three unconditional results. First, for every prime $p \ge 5$, every $n = d_1 p + a_0$ with $d_1 \ge 0$ and $0 \le a_0 \le \min(6, p-1)$, and every $p$-vanishing partition $\mu \vdash n$, we prove $\sum_{i: c_i < a_0} c_i \le a_0$ (Theorem~\ref{thm:res6}). Second, combining this with Morotti's Theorem~1.9, we unconditionally resolve Morotti's Conjectures~1.7 and~1.8 for $p = 5$ and $p = 7$ across all integers $n \ge 0$: a partition of $n$ is $5$-vanishing (resp.\ $7$-vanishing) if and only if it is of $5$-adic (resp.\ $7$-adic) type (Theorem~\ref{thm:p57}). Third, for all primes $p \ge 5$ and all residues $a_0 \in \{0,\dots,p-1\}$, we prove universal structural obstructions (Theorem~\ref{thm:univ}): $\mathbb{Z}[[t^p]]$-invariance for the hook formal series $H_\mu(t)$ and the extended near-hook series $F_\mu(t) = (1-t)H_\mu(t) + m_1(\mu)t H_{\mu'}(t)$ in $\mathbb{Z}[[t]]$; an exact shifted-beta $p$-weight criterion $w_p(d_1 p + c, \gamma) = d_1 - 1 \iff c \in \{\gamma_i - i : i \ge 1\}$; an exact three-variable generating function in $\mathbb{Z}[z,z^{-1}][[t,u]]$ for all Frobenius-rank-2 characters; the smallest-part bound $c_h \le \lfloor a_0/2 \rfloor$ for any counterexample to Conjecture~1.8; the multiplicity-$1$ bound $m_1(\mu) \le a_0$ for all odd residues $1 \le a_0 \le p-2$ (with $m_2(\mu) = \cdots = m_{(a_0+1)/2}(\mu) = 0$ at equality when $a_0 \ge 3$); and the closed-form Giambelli evaluation $\chi^{(n - 2s, 2^s)}(\mu) = m_s(m_s - 2) + m_{s+1}$ whenever $s \ge 2$, $2s \le a_0$, $d_1 \ge 1$, and $m_1 = \cdots = m_{s-1} = 0$.
+
+Conjectures~1.7 and~1.8 for primes $p \ge 11$ and residues $a_0 \ge 7$ remain open. All analytical proofs (character-theoretic reductions, skew Jacobi-Trudi expansions, generating functions, polynomial eliminations, and explicit binomial identities in Appendix~A) are presented in full so they may be checked independently of external files; in addition, reproducible MIT-licensed verification artifacts are hosted at\par\noindent{\small\url{https://github.com/lluiseriksson/morotti-p-vanishing-symmetric}.}\par\noindent We separate clearly: (a) analytical proofs (Sections~2 to~4 and Appendix~A, invoking Morotti's Theorem~1.9 for the equivalence of Conjectures~1.7 and~1.8); (b) exact symbolic, Murnaghan-Nakayama, and finite-case scripts in Python (\texttt{verify\_zero\_float.py}, \texttt{pytest -W error} with $12$ tests) plus 50-digit \texttt{mpmath} numerical corroboration (\texttt{hp\_check.py}); and (c) $35$ audited Pure-\texttt{Init} Lean~4.36.0 declarations certifying elementary integer, binomial, polynomial, and finite-enumeration lemmas (within $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$, zero \texttt{sorry}, zero \texttt{native\_decide}).
+\end{abstract}
+
+\section{Introduction}
+
+Let $p$ be a prime and let $n \ge 0$ be an integer with base-$p$ expansion
+\[
+n = a_k p^k + a_{k-1} p^{k-1} + \cdots + a_1 p + a_0, \qquad 0 \le a_i \le p-1.
+\]
+For each $t \ge 0$, write $n = d_t p^t + e_t$ with $d_t = \lfloor n/p^t \rfloor$ and $0 \le e_t < p^t$; in particular $d_1 = \lfloor n/p \rfloor$ and $e_1 = a_0$. A partition $\mu = (c_1,\dots,c_h) \vdash n$ (written in weakly decreasing order $c_1 \ge \cdots \ge c_h \ge 1$; for $n = 0$, $\mu = \varnothing$ is the empty partition) is \emph{$p$-vanishing} if $\chi^\alpha(\mu) = 0$ for every irreducible character $\chi^\alpha$ of $S_n$ whose degree is divisible by $p$ (a \emph{$p$-singular} character). It is of \emph{$p$-adic type} if
+\[
+\sum_{\substack{j:\, p^i \mid c_j \\ p^{i+1} \nmid c_j}} c_j = a_i p^i \qquad \text{for every } 0 \le i \le k.
+\]
+The small-part condition $\sum_{c_i < a_0} c_i \le a_0$ first appeared in Morotti's 2011 master's thesis~\cite{Morotti2011} (Condition~77 and Theorem~80, where residues $a_0 \in \{0,1,2\}$ are established). Building on Macdonald's criterion~\cite{Macdonald1971}, Malle, Navarro, and Olsson~\cite{MNO2000}, and her own study of $p$-singular vanishing classes~\cite{Morotti2015}, Morotti~\cite{Morotti2016} proved that every partition of $p$-adic type is $p$-vanishing (Corollary~1.5 of~\cite{Morotti2016}). For $p = 2$ and $p = 3$, sporadic non-$p$-adic-type $p$-vanishing partitions arise from $e_3 < 8$ (for $p=2$) and $e_2 < 9$ (for $p=3$), and Morotti completely classified them (Theorem~1.6 of~\cite{Morotti2016}). For $p \ge 5$, she proposed the following conjectures (numbered Conjecture~1.7 and Conjecture~1.8 in arXiv:1409.8108v2):
+
+\begin{itemize}
+\item \textbf{Conjecture 1.7 (\cite{Morotti2016}).} If $p \ge 5$, then a partition $\mu \vdash n$ is $p$-vanishing if and only if $\mu$ is of $p$-adic type.
+\item \textbf{Conjecture 1.8 (\cite{Morotti2016}).} Let $p \ge 5$. For every $n \ge 0$ and every $p$-vanishing partition $(c_1,\dots,c_h) \vdash n$, we have
+\[
+\sum_{i:\, c_i < a_0} c_i \le a_0.
+\]
+\end{itemize}
+Morotti proved in Theorem~1.9 of~\cite{Morotti2016} that, for any fixed prime $p \ge 5$, Conjecture~1.8 for all $n \ge 0$ implies Conjecture~1.7 for all $n \ge 0$ (and the converse is immediate). The stable character-polynomial framework underlying our finite-residue eliminations also connects to classical work such as Garsia and Goupil~\cite{GarsiaGoupil2009}.
+
+\subsection{Main Results and Explicit Scope}
+
+Let $m_k(\mu) = \#\{i : c_i = k\}$ denote the multiplicity of the part $k$ in $\mu$. We write $\alpha = (\alpha_1,\dots,\alpha_\ell) \vdash n$ for partitions indexing irreducible characters $\chi^\alpha$ of $S_n$, and $w_r(\alpha)$ for the $r$-weight of $\alpha$, defined as the number of $r$-hooks removed \emph{successively} from $[\alpha]$ until the $r$-core $\alpha_{(r)}$ is reached (equivalently, the number of boxes of $[\alpha]$ whose hook length is divisible by $r$; see~\cite{Morotti2015}).
+
+\begin{theorem}[Universal Structural Obstructions]\label{thm:univ}
+Let $p \ge 5$ be prime, let $n = d_1 p + a_0$ with $d_1 \ge 1$ and $0 \le a_0 \le p-1$, and let $\mu = (c_1,\dots,c_h) \vdash n$ be a partition.
+\begin{enumerate}
+\item \textbf{($\mathbb{Z}[[t^p]]$-invariance for hook and extended near-hook series.)} For any partition $\nu = (v_1,\dots,v_m)$ (including $\nu = \varnothing$), define the formal power series
+\[
+H_\nu(t) = \frac{1}{1-t} \prod_{i=1}^{m} (1 - t^{v_i}) = \sum_{r \ge 0} h_r(\nu)\, t^r \in \mathbb{Z}[[t]],
+\]
+so that $H_\varnothing(t) = (1-t)^{-1}$ and $\chi^{(|\nu|-r,1^r)}(\nu) = (-1)^r h_r(\nu)$ for every nonempty $\nu$ and $0 \le r \le |\nu| - 1$. Set $\mu' = \mu \setminus \{1\}$ if $m_1(\mu) \ge 1$, and define the extended near-hook series
+\[
+F_\mu(t) = (1 - t) H_\mu(t) + m_1(\mu)\, t\, H_{\mu'}(t) \in \mathbb{Z}[[t]]
+\]
+(taking the second term to be $0$ when $m_1(\mu) = 0$), so that $[t^b] F_\mu(t) = (-1)^{b-1} \chi^{(n-b,2,1^{b-2})}(\mu)$ for every $2 \le b \le n - 2$. Write $\mu = \mu_0 \sqcup \mu_{\neq 0}$, where $\mu_0$ consists of all parts divisible by $p$ and $\mu_{\neq 0}$ of all parts not divisible by $p$, and set $Q(t^p) = \prod_{c \in \mu_0}(1 - t^c) \in 1 + t^p \mathbb{Z}[[t^p]]$. Then in $\mathbb{Z}[[t]]$,
+\[
+H_\mu(t) = Q(t^p)\, H_{\mu_{\neq 0}}(t), \qquad F_\mu(t) = Q(t^p)\, F_{\mu_{\neq 0}}(t).
+\]
+In particular, let $G \in \{H, F\}$ and fix a residue class $u \in \{0,\dots,p-1\}$. If $r_0 \ge 0$ is the smallest index with $r_0 \equiv u \pmod p$ and $[t^{r_0}] G_{\mu_{\neq 0}}(t) \neq 0$, then $[t^{r_0}] G_\mu(t) = [t^{r_0}] G_{\mu_{\neq 0}}(t) \neq 0$. Consequently, whenever $r_0$ lies in the character-encoding range ($0 \le r_0 \le n - 1$ for $H$, or $2 \le r_0 \le n - 2$ for $F$), the corresponding character $\chi^{(n-r_0,1^{r_0})}(\mu)$ (resp.\ $\chi^{(n-r_0,2,1^{r_0-2})}(\mu)$) is nonzero.
+\item \textbf{(Shifted-beta $p$-weight criterion.)} Let $0 \le c < a_0$ and $\gamma \vdash a_0 - c$, and set $\alpha = (d_1 p + c, \gamma) \vdash n$ (a valid partition since $\gamma_1 \le a_0 < p \le d_1 p + c$). Then
+\[
+w_p(d_1 p + c, \gamma) = d_1 - 1 \iff c \in \{\gamma_i - i : i \ge 1\},
+\]
+where we pad $\gamma_i = 0$ for $i > \ell(\gamma)$. Whenever this holds, $p \mid \deg(\chi^\alpha)$ by Corollary~2.6 of~\cite{Morotti2016}.
+\item \textbf{(Frobenius-rank-2 generating function.)} In the formal power series ring $\mathbb{Z}[z, z^{-1}][[t, u]]$ (expanding $(1 - u/z)^{-1} = \sum_{j \ge 0} u^j z^{-j}$ and $(1 - t)^{-1} = \sum_{i \ge 0} t^i$), define
+\[
+K_\mu(t,u,z) = \frac{1}{(1-t)(1-u/z)} \prod_{i=1}^h \bigl(1 - t^{c_i} + z^{c_i} - u^{c_i}\bigr).
+\]
+For every valid Frobenius-rank-2 partition $\alpha = (a, b, 2^r, 1^c) \vdash n$ with $a \ge b \ge 2$, $r \ge 0$, and $c \ge 0$,
+\[
+(-1)^{c+1} \chi^{(a,b,2^r,1^c)}(\mu) = [t^{r+c+1} u^r z^{b-1}] \bigl(K_\mu(t,u,z) - K_\mu(u,t,z)\bigr),
+\]
+where
+\[
+K_\mu(t,u,z) - K_\mu(u,t,z) = \frac{z(z-1)(t-u)}{(1-t)(1-u)(z-t)(z-u)} \prod_{i=1}^h \bigl(1 + z^{c_i} - t^{c_i} - u^{c_i}\bigr)
+\]
+in $\mathbb{Z}[z, z^{-1}][[t, u]]$ (with $(z - t)^{-1} = z^{-1} \sum_{i \ge 0} t^i z^{-i}$ and $(z - u)^{-1} = z^{-1} \sum_{j \ge 0} u^j z^{-j}$).
+\item \textbf{(Smallest-part bound.)} If $\mu$ is $p$-vanishing with $\sum_{c_i < a_0} c_i > a_0$, then $c_h \le \lfloor a_0/2 \rfloor$.
+\item \textbf{(Odd-residue $m_1$ bound.)} If $\mu$ is $p$-vanishing and $a_0 = 2k - 1$ is odd ($1 \le a_0 \le p - 2$, $k \ge 1$), then $m_1(\mu) \le a_0$. Moreover, if $k \ge 2$ (i.e.\ $a_0 \ge 3$) and $m_1(\mu) = a_0$, then $m_2(\mu) = \cdots = m_k(\mu) = 0$.
+\item \textbf{(Giambelli rectangle evaluation.)} If $s \ge 2$, $2s \le a_0$, and $m_1(\mu) = \cdots = m_{s-1}(\mu) = 0$, then $(n - 2s, 2^s)$ is a valid partition of $n$ (since $n - 2s \ge d_1 p \ge 5 > 2$) and
+\[
+\chi^{(n - 2s, 2^s)}(\mu) = m_s(m_s - 2) + m_{s+1}.
+\]
+In particular, if $\mu$ is $p$-vanishing with $a_0 = 2s$ and $m_1(\mu) = \cdots = m_{s-1}(\mu) = 0$, then $m_s(\mu) \le 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All Primes $p \ge 5$, Residues $a_0 \le 6$]\label{thm:res6}
+Let $p \ge 5$ be prime, let $n = d_1 p + a_0$ with $d_1 \ge 0$ and $0 \le a_0 \le \min(6, p-1)$, and let $\mu = (c_1,\dots,c_h) \vdash n$ be a $p$-vanishing partition. Then
+\[
+\sum_{i:\, c_i < a_0} c_i \le a_0.
+\]
+\end{theorem}
+
+\begin{theorem}[Complete Resolution for $p = 5$ and $p = 7$]\label{thm:p57}
+For $p \in \{5, 7\}$ and every integer $n \ge 0$, a partition $\mu \vdash n$ is $p$-vanishing if and only if $\mu$ is of $p$-adic type. Thus Conjectures~1.7 and~1.8 of Morotti~\cite{Morotti2016} hold unconditionally for $p = 5$ and $p = 7$.
+\end{theorem}
+
+\begin{remark}[Open Scope and Verification Architecture]
+Conjectures~1.7 and~1.8 of~\cite{Morotti2016} remain open for primes $p \ge 11$ and residues $a_0 \ge 7$. For $p \ge 11$, Theorem~\ref{thm:res6} establishes Conjecture~1.8 only at residues $n \bmod p \le 6$; deriving Conjecture~1.7 via Morotti's Theorem~1.9~\cite{Morotti2016} requires Conjecture~1.8 for all residues $a_0 \in \{0, \dots, p-1\}$ (hence also $a_0 \ge 7$). All proofs in Sections~2 to~4 and Appendix~A are self-contained modulo~\cite{Morotti2016} and standard symmetric-function theory. A blind referee reviewing this manuscript alone does not execute external repository files; we therefore document all accompanying artifacts (Python scripts, unit tests, parity checker, checksums, and the $35$ Lean~4.36.0 declarations) strictly as supplementary verification layers in Appendix~A.
+\end{remark}
+
+\section{Preliminaries and Universal Obstructions (Theorem~\ref{thm:univ})}
+
+We recall two foundational facts from~\cite{Morotti2016} and~\cite{Macdonald1971}. First, by Macdonald's theorem~\cite{Macdonald1971} (see Corollary~2.6 of~\cite{Morotti2016}), if $w_{p^t}(\alpha) \neq d_t$ for some $t \ge 1$, then $p \mid \deg(\chi^\alpha)$. Since $w_p(\alpha) \le d_1$ always holds, the condition $w_p(\alpha) < d_1$ suffices for $\chi^\alpha$ to be $p$-singular. Second, if $\Lambda$ denotes the ring of symmetric functions with Hall inner product $\langle s_\alpha, s_\beta \rangle = \delta_{\alpha\beta}$ and $\langle p_\mu, p_\nu \rangle = z_\mu \delta_{\mu\nu}$, then $\chi^\alpha(\mu) = \langle s_\alpha, p_\mu \rangle$ for every $\alpha, \mu \vdash n$ (and for any skew shape $\alpha/\beta$, $\chi^{\alpha/\beta}(\tau) = \langle s_{\alpha/\beta}, p_\tau \rangle$).
+
+\begin{lemma}[Hook and Near-Hook Character Polynomials]\label{lem:hooks}
+For any partition $\nu = (v_1,\dots,v_m)$ (including $\nu = \varnothing$), define the formal power series
+\[
+H_\nu(t) = \frac{1}{1-t} \prod_{i=1}^{m} (1 - t^{v_i}) = \sum_{r \ge 0} h_r(\nu)\, t^r \in \mathbb{Z}[[t]],
+\]
+with the empty-product convention $H_\varnothing(t) = (1-t)^{-1}$.
+\begin{enumerate}
+\item For every nonempty partition $\mu \vdash n$ ($n \ge 1$) and every $0 \le r \le n - 1$, we have $\chi^{(n-r,1^r)}(\mu) = (-1)^r h_r(\mu)$.
+\item For every $\mu \vdash n$ ($n \ge 4$) and every $2 \le b \le n - 2$, let $\mu' = \mu \setminus \{1\}$ if $m_1(\mu) \ge 1$ (and interpret $h_{b-1}(\mu') = 0$ when $m_1(\mu) = 0$). Then
+\[
+(-1)^{b-1} \chi^{(n-b,2,1^{b-2})}(\mu) = m_1(\mu)\, h_{b-1}(\mu') - h_{b-1}(\mu) + h_b(\mu).
+\]
+\item For any prime $p$ and $n = d_1 p + a_0$ with $d_1 \ge 1$ and $2 \le a_0 \le p - 1$:
+  \begin{itemize}
+  \item $p \mid \deg(\chi^{(n-r,1^r)})$ whenever $0 \le r \le n - 1$ and $r \bmod p \in \{a_0, \dots, p-1\}$ (by Lucas's theorem applied to $\binom{n-1}{r}$);
+  \item writing $b = qp + r$ with $0 \le r < p$ and $2 \le b \le n - 2$, if $r \in \{a_0 - 1\} \cup \{a_0 + 1, \dots, p-1\}$, then
+  \[
+  w_p(n-b, 2, 1^{b-2}) = \begin{cases}
+  d_1 - 2 & \text{if } a_0 = 2 \text{ and } r = 1, \\
+  d_1 - 1 & \text{otherwise.}
+  \end{cases}
+  \]
+  In every such case $w_p(n-b, 2, 1^{b-2}) < d_1$, so $p \mid \deg(\chi^{(n-b,2,1^{b-2})})$.
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Removing a rim hook of length $c$ from a hook $(n-r,1^r)$ either shortens the arm by $c$ (sign $+1$, preserving $r$) or shortens the leg by $c$ (sign $(-1)^{c-1}$, decreasing $r$ by $c$); the final hook of length $c_h$ contributes $(-1)^r$. Inducting on $h$ gives $\sum_{r=0}^{n-1} (-1)^r \chi^{(n-r,1^r)}(\mu) t^r \equiv \frac{1}{1-t}\prod_{i=1}^h (1 - t^{c_i}) \pmod{t^n}$ for every nonempty $\mu \vdash n$.
+
+(2) By Pieri's rule, for $2 \le b \le n - 2$,
+\[
+s_{(n-b,1^{b-1})} s_{(1)} = s_{(n-b+1,1^{b-1})} + s_{(n-b,2,1^{b-2})} + s_{(n-b,1^b)}.
+\]
+Taking the Hall inner product with $p_\mu$ and noting $\langle f \cdot p_1, p_\mu \rangle = m_1(\mu)\langle f, p_{\mu \setminus \{1\}}\rangle$ (zero if $m_1(\mu) = 0$) yields
+\[
+\chi^{(n-b,2,1^{b-2})}(\mu) = m_1(\mu)\chi^{(n-b,1^{b-1})}(\mu') - \chi^{(n-b+1,1^{b-1})}(\mu) - \chi^{(n-b,1^b)}(\mu).
+\]
+Since $b \le n - 2$, we have $n - 1 \ge b + 1 \ge 3$, so when $m_1(\mu) \ge 1$ the partition $\mu' \vdash n - 1$ is nonempty and $0 \le b - 1 \le (n - 1) - 1$. Applying (1) to all three terms and multiplying by $(-1)^{b-1}$ gives the stated formula.
+
+(3) For hooks, $\deg(\chi^{(n-r,1^r)}) = \binom{n-1}{r}$, and since $(n-1) \bmod p = a_0 - 1$, Lucas's theorem implies $p \mid \binom{n-1}{r}$ whenever $r \bmod p \ge a_0$. For the near-hook $\alpha = (n-b,2,1^{b-2})$, the hook lengths are $\{n-1, n-b, n-b-2, \dots, 1\}$ in row~1, $\{b, 1\}$ in row~2, and $\{b-2, \dots, 1\}$ in column~1 below row~2. Write $b = qp + r$ with $0 \le r < p$.
+\begin{itemize}
+\item The row-1 tail $\{1,\dots,n-b-2\}$ has length $(d_1 - q)p + (a_0 - 2 - r)$, so it contains $\lfloor (n-b-2)/p \rfloor$ multiples of $p$. The lower column $\{1,\dots,b-2\}$ has length $qp + (r - 2)$, so it contains $\lfloor (b-2)/p \rfloor$ multiples of $p$.
+\item If $r = a_0 - 1$ (so $1 \le r \le p - 2$), then $n - b - 1 = (d_1 - q)p$ is absent from row~1, while $n - b = (d_1 - q)p + 1$, $b = qp + a_0 - 1$, and $n - 1 = d_1 p + a_0 - 1$ are not divisible by $p$. The row-1 tail has length $(d_1 - q)p - 1$, contributing $d_1 - q - 1$ multiples of $p$. The lower column contributes $\lfloor (qp + r - 2)/p \rfloor$, which equals $q - 1$ if $r = 1$ (i.e.\ $a_0 = 2$; for example, $p = 5$, $n = 12$, $b = 6$ gives $(6,2,1^4)$ of $5$-weight $0$ and degree $2100$) and equals $q$ if $r \ge 2$ (i.e.\ $a_0 \ge 3$). Hence $w_p(\alpha) = d_1 - 2$ when $(a_0, r) = (2, 1)$, and $w_p(\alpha) = d_1 - 1$ otherwise.
+\item If $a_0 + 1 \le r \le p - 1$, then $r \ge 3$ (since $a_0 \ge 2$), so the lower column contributes exactly $q$ multiples of $p$. Meanwhile $n - b - 2 = (d_1 - q - 1)p + (p + a_0 - 2 - r)$ with $0 \le p + a_0 - 2 - r \le p - 3$, contributing $d_1 - q - 1$ multiples of $p$. None of $n - b = (d_1 - q - 1)p + (p + a_0 - r)$, $b$, or $n - 1$ is divisible by $p$. Thus $w_p(\alpha) = (d_1 - q - 1) + q = d_1 - 1$.
+\end{itemize}
+In all cases $w_p(\alpha) \le d_1 - 1 < d_1$, so $p \mid \deg(\chi^\alpha)$ by Corollary~2.6 of~\cite{Morotti2016}.
+\end{proof}
+
+\begin{lemma}[Skew Jacobi-Trudi Independence of Large Parts]\label{lem:jt}
+Let $\gamma = (\gamma_1,\dots,\gamma_\ell) \vdash b$ and let $n \ge b + \gamma_1$. For every partition $\mu \vdash n$, the character value $\chi^{(n-b,\gamma)}(\mu)$ depends only on the multiplicities $(m_1(\mu),\dots,m_b(\mu))$ of parts of size at most $b$. More precisely, expanding the Jacobi-Trudi determinant of $s_{(n-b,\gamma)}$ along its first row yields
+\[
+s_{(n-b,\gamma)} = \sum_{j=0}^{\ell} (-1)^j h_{n-b+j}\, s_{\gamma/(1^j)},
+\]
+where $s_{\gamma/(1^j)}$ is the skew Schur function of shape $\gamma/(1^j)$ (understood as $0$ if $(1^j) \not\subseteq \gamma$), and taking the Hall inner product with $p_\mu$ gives
+\[
+\chi^{(n-b,\gamma)}(\mu) = \sum_{j=0}^{\ell} (-1)^j \sum_{\tau \vdash b - j} \chi^{\gamma/(1^j)}(\tau) \prod_{i \ge 1} \binom{m_i(\mu)}{m_i(\tau)},
+\]
+where the inner sum runs over all partitions $\tau \vdash b - j$ (with $\binom{m}{r} = 0$ if $r > m$, and $\chi^{\varnothing}(\varnothing) = 1$).
+\end{lemma}
+
+\begin{proof}
+The Jacobi-Trudi matrix $M$ of $(n-b,\gamma_1,\dots,\gamma_\ell)$ has first row $(h_{n-b}, h_{n-b+1}, \dots, h_{n-b+\ell})$ and entries $M_{r+1,c+1} = h_{\gamma_r - r + c}$ for $1 \le r \le \ell$ and $0 \le c \le \ell$ (with $h_0 = 1$ and $h_m = 0$ for $m < 0$). Deleting row~$1$ and column~$j+1$ yields the $\ell \times \ell$ matrix whose $(r, s)$-entry (for $1 \le r, s \le \ell$) is $h_{\gamma_r - r + s - 1}$ if $s \le j$ and $h_{\gamma_r - r + s}$ if $s > j$. Setting $\beta = (1^j, 0^{\ell-j})$, we have $\beta_s = 1$ for $s \le j$ and $\beta_s = 0$ for $s > j$, so this $(r, s)$-entry equals $h_{\gamma_r - \beta_s - r + s}$. Thus the $(1, j+1)$-minor is precisely the skew Jacobi-Trudi determinant $s_{\gamma/(1^j)}$ (which vanishes if $j > \ell(\gamma')$, and in general need not be a single ordinary Schur function; for example, $s_{(2,1)/(1)} = s_{(2)} + s_{(1,1)}$).
+
+For any $0 \le k \le n$ and any $g \in \Lambda_{n-k}$, the coproduct $\Delta(p_\mu) = \sum_{I \sqcup J = [h]} p_{\mu_I} \otimes p_{\mu_J}$ and the identity $\langle h_k, p_\nu \rangle = 1$ for every $\nu \vdash k$ give
+\[
+\langle h_k g, p_\mu \rangle = \sum_{\substack{I \subseteq [h] \\ |\mu_I| = n - k}} \langle g, p_{\mu_I} \rangle = \sum_{\tau \vdash n - k} \langle g, p_\tau \rangle \prod_{i \ge 1} \binom{m_i(\mu)}{m_i(\tau)},
+\]
+since the number of index subsets $I \subseteq [h]$ whose corresponding sub-partition $\mu_I$ equals $\tau$ is $\prod_{i \ge 1} \binom{m_i(\mu)}{m_i(\tau)}$. Setting $k = n - b + j$ and $g = s_{\gamma/(1^j)} \in \Lambda_{b-j}$ yields the stated formula. Every $\tau \vdash b - j$ has all parts at most $b - j \le b$, so no multiplicity $m_i(\mu)$ with $i > b$ appears.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:univ}]
+\textbf{(1)} Because $Q(t^p) = \prod_{c \in \mu_0}(1 - t^c) \in 1 + t^p \mathbb{Z}[[t^p]]$ contains only powers of $t^p$ and has constant term $1$, the identity $H_\mu(t) = Q(t^p) H_{\mu_{\neq 0}}(t)$ holds in $\mathbb{Z}[[t]]$ directly from the product definition (including when $\mu_{\neq 0} = \varnothing$, since $H_\varnothing(t) = (1-t)^{-1}$). Because $1 \notin \mu_0$, we have $m_1(\mu) = m_1(\mu_{\neq 0})$, and when $m_1(\mu) \ge 1$ we also have $\mu' = \mu_0 \sqcup \mu_{\neq 0}'$, hence $H_{\mu'}(t) = Q(t^p) H_{\mu_{\neq 0}'}(t)$ in $\mathbb{Z}[[t]]$. Therefore
+\[
+F_\mu(t) = (1 - t) H_\mu(t) + m_1(\mu)\, t\, H_{\mu'}(t) = Q(t^p)\, F_{\mu_{\neq 0}}(t)
+\]
+holds as an exact identity in $\mathbb{Z}[[t]]$ (with the second term $0$ when $m_1(\mu) = 0$). By Lemma~\ref{lem:hooks}(2), $[t^b] F_\mu(t) = (-1)^{b-1} \chi^{(n-b,2,1^{b-2})}(\mu)$ for every $2 \le b \le n - 2$. For either $G \in \{H, F\}$, write $Q(t^p) = 1 + \sum_{k \ge 1} q_k t^{kp}$. If $r_0 \equiv u \pmod p$ is the smallest index with $[t^{r_0}] G_{\mu_{\neq 0}}(t) \neq 0$, then every term $[t^{r_0 - kp}] G_{\mu_{\neq 0}}(t)$ with $k \ge 1$ vanishes by minimality (as $r_0 - kp \equiv u \pmod p$ and $r_0 - kp < r_0$), so $[t^{r_0}] G_\mu(t) = [t^{r_0}] G_{\mu_{\neq 0}}(t) \neq 0$.
+
+\textbf{(2)} Let $\alpha = (d_1 p + c, \gamma)$ with $0 \le c < a_0 < p$, $d_1 \ge 1$, and $\gamma \vdash a_0 - c$. Then $\gamma_1 \le a_0 - c \le a_0 < p \le d_1 p + c$, so $\alpha$ is a valid partition. In rows $i \ge 2$, every hook length is at most $h_{2,1}^\alpha = \gamma_1 + \ell(\gamma) - 1 \le |\gamma| = a_0 - c < p$, so no box in rows $i \ge 2$ has hook length divisible by $p$. In row~$1$, for $j > \gamma_1$ the hook lengths are $1, 2, \dots, d_1 p + c - \gamma_1$; since $c - \gamma_1 \in \{-(a_0 - c), \dots, a_0 - 1\} \subseteq (-p, p)$, the number of multiples of $p$ among these boxes is $d_1 - 1$ if $c < \gamma_1$ and $d_1$ if $c \ge \gamma_1$. For $1 \le j \le \gamma_1$, the hook length is
+\[
+h_{1,j}^\alpha = d_1 p + c + \gamma_j' - j + 1,
+\]
+where $c + \gamma_j' - j + 1$ lies strictly between $-p$ and $p$ (its maximum at $j=1$ is $c + \gamma_1' \le c + (a_0 - c) = a_0 < p$, and its minimum at $j = \gamma_1$ is $c + \gamma_{\gamma_1}' - \gamma_1 + 1 > c - (a_0 - c) > -p$). Thus $p \mid h_{1,j}^\alpha$ if and only if $c + \gamma_j' - j + 1 = 0$, i.e., $j - 1 - \gamma_j' = c$ (the elementary divisibility observation is recorded in Lean as \texttt{shifted\_beta\_unique\_mult}). By the boundary-path bijection of $\gamma$, the sets $\{\gamma_i - i : i \ge 1\}$ and $\{j - 1 - \gamma_j' : j \ge 1\}$ partition $\mathbb{Z}$.
+\begin{itemize}
+\item If $c \ge \gamma_1$, no $j \in \{1,\dots,\gamma_1\}$ satisfies $j - 1 - \gamma_j' = c$, so $w_p(\alpha) = d_1$; simultaneously $c > \gamma_1 - 1 = \max_i (\gamma_i - i)$, so $c \notin \{\gamma_i - i : i \ge 1\}$.
+\item If $c < \gamma_1$, the tail $\{1,\dots,d_1 p + c - \gamma_1\}$ contributes $d_1 - 1$ multiples of $p$. For any $j > \gamma_1$, $\gamma_j' = 0$ gives $j - 1 - \gamma_j' = j - 1 \ge \gamma_1 > c$. Hence $c \in \{j - 1 - \gamma_j' : 1 \le j \le \gamma_1\} \iff c \notin \{\gamma_i - i : i \ge 1\}$.
+\end{itemize}
+Thus $w_p(\alpha) = d_1 - 1 \iff c \in \{\gamma_i - i : i \ge 1\}$, and $w_p(\alpha) = d_1$ otherwise.
+
+\textbf{(3)} In Frobenius notation, $\alpha = (a,b,2^r,1^c) = (a-1, b-2 \mid r+c+1, r)$ has Frobenius rank~$2$ (since $a \ge b \ge 2$). By Giambelli's formula,
+\[
+s_{(a,b,2^r,1^c)} = s_{(a,1^{r+c+1})} s_{(b-1,1^r)} - s_{(a,1^r)} s_{(b-1,1^{r+c+1})}.
+\]
+Work in $\mathbb{Z}[z, z^{-1}][[t, u]]$, expanding $(1 - u/z)^{-1} = \sum_{k \ge 0} u^k z^{-k}$. For any non-negative integers $j, k, m$ with $j \le n - m - 1$ and $k \le m - 1$, taking the Hall inner product with $p_\mu$ and using $\Delta(p_\mu) = \sum_{I \sqcup J = [h]} p_{\mu_I} \otimes p_{\mu_J}$ together with Lemma~\ref{lem:hooks}(1) yields
+\[
+(-1)^{j+k} \langle s_{(n-m-j,1^j)} s_{(m-k,1^k)}, p_\mu \rangle = [t^j u^k z^m]\, \frac{1}{(1-t)(1-u)} \prod_{i=1}^h \bigl((1 - t^{c_i}) + z^{c_i}(1 - u^{c_i})\bigr).
+\]
+Substituting $u \mapsto u/z$ shifts the exponent of $z$ to $m - k$ and produces $K_\mu(t,u,z) \in \mathbb{Z}[z, z^{-1}][[t, u]]$, giving
+\[
+(-1)^{j+k} \langle s_{(n-m-j,1^j)} s_{(m-k,1^k)}, p_\mu \rangle = [t^j u^k z^{m-k}]\, K_\mu(t,u,z).
+\]
+For the two Giambelli terms, $(j, k, m - k)$ equals $(r+c+1, r, b-1)$ and $(r, r+c+1, b-1)$ (since $m = b - 1 + r$ in the first term and $m = b + r + c$ in the second), both having $j + k = 2r + c + 1 \equiv c + 1 \pmod 2$. Hence
+\[
+(-1)^{c+1} \chi^{(a,b,2^r,1^c)}(\mu) = [t^{r+c+1} u^r z^{b-1}]\bigl(K_\mu(t,u,z) - K_\mu(u,t,z)\bigr).
+\]
+Factoring out the $(t, u)$-symmetric product $\prod_{i=1}^h (1 + z^{c_i} - t^{c_i} - u^{c_i})$ and simplifying
+\begin{align*}
+\frac{1}{(1-t)(1-u/z)} - \frac{1}{(1-u)(1-t/z)} &= \frac{z\bigl[(1-u)(z-t) - (1-t)(z-u)\bigr]}{(1-t)(1-u)(z-t)(z-u)} \\
+&= \frac{z(z-1)(t-u)}{(1-t)(1-u)(z-t)(z-u)}
+\end{align*}
+in $\mathbb{Z}[z, z^{-1}][[t, u]]$ (note that $(z - t)^{-1} = z^{-1}(1 - t/z)^{-1} \in \mathbb{Z}[z^{-1}][[t]]$ and $(z - u)^{-1} = z^{-1}(1 - u/z)^{-1} \in \mathbb{Z}[z^{-1}][[u]]$) completes the proof of (3).
+
+\textbf{(4)} Suppose for contradiction that $c_h > \lfloor a_0/2 \rfloor$, i.e., $c_h > a_0/2$. Since $\sum_{c_i < a_0} c_i > a_0$, there are at least two parts strictly between $a_0/2$ and $a_0$, so $\sum_{k=\lfloor a_0/2 \rfloor + 1}^{a_0} m_k \ge 2$. No two parts of $\mu$ can sum to at most $a_0$, so
+\[
+\prod_{i=1}^h (1 - t^{c_i}) \equiv 1 - \sum_{k=\lfloor a_0/2 \rfloor + 1}^{a_0} m_k t^k \pmod{t^{a_0+1}}.
+\]
+Dividing by $1 - t$ yields $h_{a_0}(\mu) = 1 - \sum_{k=\lfloor a_0/2 \rfloor + 1}^{a_0} m_k \le 1 - 2 = -1 < 0$, contradicting Lemma~\ref{lem:hooks}(1),(3) for the $p$-singular hook $(n - a_0, 1^{a_0})$.
+
+\textbf{(5)} If $a_0 = 1$ ($k = 1$), then $d_1 \ge 1$ gives $n = d_1 p + 1$, so the standard character $\chi^{(n-1,1)}$ has degree $n - 1 = d_1 p$ (divisible by $p$) and value $m_1(\mu) - 1$; hence $\chi^{(n-1,1)}(\mu) = 0$ forces $m_1(\mu) = 1 = a_0$. (The second clause is vacuous for $k = 1$.)
+
+Now let $a_0 = 2k - 1$ with $k \ge 2$ and $a_0 \le p - 2$, and consider $\alpha = (n - k, k) = (d_1 p + k - 1, k)$. Applying (2) with $c = k - 1$ and $\gamma = (k) \vdash k$, we have $\gamma_1 - 1 = k - 1 = c$, so $w_p(\alpha) = d_1 - 1 < d_1$ and $\chi^\alpha(\mu) = 0$. By the two-variable Frobenius formula,
+\[
+\chi^{(n-k,k)}(\mu) = [t^k]\,(1 - t)\prod_{i=1}^h (1 + t^{c_i}) = \sum_{\substack{s_2,\dots,s_k \ge 0 \\ S = \sum_{r=2}^k r s_r \le k}} \left(\prod_{r=2}^k \binom{m_r}{s_r}\right)\!\left(\binom{m_1}{k - S} - \binom{m_1}{k - S - 1}\right),
+\]
+with $\binom{m_1}{-1} = 0$. For $j = 0$, $\binom{m_1}{0} - \binom{m_1}{-1} = 1 > 0$. For $1 \le j \le k$, the absorption identity $j\binom{m_1}{j} = (m_1 - j + 1)\binom{m_1}{j-1}$ (Lean: \texttt{odd\_a0\_binom\_step\_pos}) implies $\binom{m_1}{j} > \binom{m_1}{j-1}$ whenever $2j \le m_1$. If $m_1 \ge 2k = a_0 + 1$, every term is non-negative and the term $S = 0$ is strictly positive, contradicting $\chi^{(n-k,k)}(\mu) = 0$. Thus $m_1 \le a_0$. If $m_1 = 2k - 1 = a_0$, then $\binom{m_1}{k} - \binom{m_1}{k-1} = 0$, while for every $1 \le S \le k$ we have $j = k - S \le k - 1$, so $2j \le 2k - 2 < m_1$ and $\binom{m_1}{j} - \binom{m_1}{j-1} > 0$. Hence $\chi^{(n-k,k)}(\mu) = 0$ forces $m_r = 0$ for every $2 \le r \le k$.
+
+\textbf{(6)} Let $s \ge 2$, $2s \le a_0$, $d_1 \ge 1$, and $m_1(\mu) = \cdots = m_{s-1}(\mu) = 0$. Since $n - 2s \ge d_1 p \ge p \ge 5 > 2$, $(n - 2s, 2^s)$ is a valid partition of $n$ with Frobenius coordinates $(n - 2s - 1, 0 \mid s, s - 1)$. By Giambelli's formula,
+\[
+s_{(n - 2s, 2^s)} = s_{(n - 2s, 1^s)} e_s - s_{(n - 2s, 1^{s-1})} e_{s+1}.
+\]
+Because $\langle e_r, p_\nu \rangle = \prod_{c \in \nu}(-1)^{c-1}$ for every $\nu \vdash r$, and $m_1 = \cdots = m_{s-1} = 0$, the only sub-partitions $\tau \subseteq \mu$ of size $s$ (resp.\ $s + 1$) are the singletons $(s)$ (resp.\ $(s+1)$), occurring with multiplicity $m_s$ (resp.\ $m_{s+1}$). Therefore
+\[
+\chi^{(n - 2s, 2^s)}(\mu) = (-1)^{s-1} m_s\, \chi^{(n - 2s, 1^s)}(\mu \setminus \{s\}) - (-1)^s m_{s+1}\, \chi^{(n - 2s, 1^{s-1})}(\mu \setminus \{s+1\}).
+\]
+By Lemma~\ref{lem:hooks}(1), $\chi^{(n - 2s, 1^s)}(\mu \setminus \{s\}) = (-1)^s h_s(\mu \setminus \{s\}) = (-1)^s (2 - m_s)$ and $\chi^{(n - 2s, 1^{s-1})}(\mu \setminus \{s+1\}) = (-1)^{s-1} h_{s-1}(\mu \setminus \{s+1\}) = (-1)^{s-1}$. Substituting gives
+\[
+\chi^{(n - 2s, 2^s)}(\mu) = -m_s(2 - m_s) + m_{s+1} = m_s(m_s - 2) + m_{s+1}.
+\]
+When $a_0 = 2s$, we have $n - 2s = d_1 p$, and Theorem~\ref{thm:univ}(2) applies with $c = 0$ and $\gamma = (2^s)$ (since $\gamma_2 - 2 = 0$), giving $w_p(d_1 p, 2^s) = d_1 - 1 < d_1$ and $\chi^{(d_1 p, 2^s)}(\mu) = 0$. If $m_s \ge 3$, then $m_s(m_s - 2) + m_{s+1} \ge 3 > 0$ (Lean: \texttt{frob2\_rect\_pos}), contradiction.
+\end{proof}
+
+\section{Resolution of Conjecture 1.8 for \texorpdfstring{$a_0 \le 6$}{a0 <= 6} (Proof of Theorem~\ref{thm:res6})}
+
+Fix a prime $p \ge 5$ and an integer $n = d_1 p + a_0$ with $0 \le a_0 \le \min(6, p-1)$. Let $\mu = (c_1,\dots,c_h) \vdash n$ be a $p$-vanishing partition, write $m_k = m_k(\mu)$, and suppose for contradiction that
+\begin{equation}\label{eq:contra}
+\sum_{i:\, c_i < a_0} c_i = \sum_{k=1}^{a_0 - 1} k\, m_k > a_0.
+\end{equation}
+Since the sum is at most $n$, this forces $d_1 \ge 1$ (hence $n \ge p + a_0$). For $a_0 \in \{0, 1\}$, no positive integer satisfies $c_i < a_0$, so the sum is $0 \le a_0$, an immediate contradiction. We therefore treat $a_0 = 2, 3, 4, 5, 6$ in turn. (All character polynomials in $(m_1,\dots,m_b)$ used below follow directly from Lemma~\ref{lem:jt} and are written out verbatim in Appendix~\ref{app:polys}.)
+
+\subsection{The Case \texorpdfstring{$a_0 = 2$}{a0 = 2} (All \texorpdfstring{$p \ge 5$}{p >= 5})}
+
+Inequality~\eqref{eq:contra} gives $m_1 \ge 3$. Since $p \ge 5$ and $d_1 \ge 1$, we have $n \ge 7$, and Lemma~\ref{lem:hooks}(3) yields $p$-singular characters for $(n-2,1^2)$, $(n-3,1^3)$, and $(n-3,2,1)$ (as $3 \in \{a_0+1,\dots,p-1\}$, where $w_p(n-3,2,1) = d_1 - 1$). Thus $h_2(\mu) = h_3(\mu) = 0$, and Lemma~\ref{lem:hooks}(2) at $b = 3$ gives
+\[
+0 = m_1 h_2(\mu') - h_2(\mu) + h_3(\mu) = m_1 h_2(\mu'),
+\]
+where $\mu' = \mu \setminus \{1\}$. Since $m_1 \ge 3$, we get $h_2(\mu') = 0$. From $H_\mu(t) = (1 - t) H_{\mu'}(t)$, we obtain $0 = h_2(\mu) = h_2(\mu') - h_1(\mu') = -h_1(\mu')$, so $h_1(\mu') = 0$. However, $H_{\mu'}(t) = (1 - t)^{m_1 - 2} \prod_{c_i \ge 2}(1 - t^{c_i}) = 1 - (m_1 - 2)t + O(t^2)$, so $h_1(\mu') = -(m_1 - 2) \le -1 < 0$ (Lean: \texttt{a2\_impossible}), a contradiction.
+
+\subsection{The Case \texorpdfstring{$a_0 = 3$}{a0 = 3} (All \texorpdfstring{$p \ge 5$}{p >= 5})}
+
+Here $n \ge 8$ and $m_1 + 2m_2 > 3$. By Lemma~\ref{lem:hooks}(3), the hooks $(n-3,1^3)$ and $(n-4,1^4)$ and the near-hooks $(n-4,2,1^2)$ (since $4 \in \{a_0+1,\dots,p-1\}$) and $(n-2,2)$ (since $2 = a_0 - 1$) are all $p$-singular, giving $h_3(\mu) = h_4(\mu) = 0$ and two near-hook equations.
+
+\begin{itemize}
+\item If $m_1 = 0$, then $2m_2 > 3$ forces $m_2 \ge 2$. Expanding
+\[
+H_\mu(t) = (1 + t)(1 - t^2)^{m_2 - 1} \prod_{c_i \ge 3}(1 - t^{c_i}) = 1 + t - (m_2 - 1)t^2 - (m_2 - 1)t^3 - m_3 t^3 + O(t^4)
+\]
+gives $h_3(\mu) = -(m_2 - 1) - m_3 \le -1 < 0$ (Lean: \texttt{a3\_m1\_zero}), contradicting $h_3(\mu) = 0$.
+\item If $m_1 \ge 1$, then near-hook $b = 4$ gives $m_1 h_3(\mu') = m_1 h_3(\mu') - h_3(\mu) + h_4(\mu) = 0$, so $h_3(\mu') = 0$. From $0 = h_3(\mu) = h_3(\mu') - h_2(\mu')$, we get $h_2(\mu') = 0$.
+  \begin{itemize}
+  \item If $m_1 \in \{1, 2, 3\}$, then $m_1 + 2m_2 > 3$ forces $m_2 \ge 2$ when $m_1 = 1$, and $m_2 \ge 1$ when $m_1 \in \{2, 3\}$. Computing $h_2(\mu') = [t^2](1-t)^{m_1 - 2}(1 - t^2)^{m_2}$ gives $1 - m_2 \le -1$ (for $m_1 = 1$) and $-m_2 \le -1$ (for $m_1 \in \{2, 3\}$), contradicting $h_2(\mu') = 0$.
+  \item If $m_1 \ge 4$, then $h_1(\mu') = -(m_1 - 2)$, $h_1(\mu) = -(m_1 - 1)$, and $h_2(\mu) = h_2(\mu') - h_1(\mu') = m_1 - 2$. Near-hook $b = 2$ gives
+  \begin{align*}
+  0 &= m_1 h_1(\mu') - h_1(\mu) + h_2(\mu) \\
+    &= -m_1(m_1 - 2) + (m_1 - 1) + (m_1 - 2) = -(m_1 - 1)(m_1 - 3) < 0
+  \end{align*}
+  (Lean: \texttt{a3\_m1\_ge4}), a contradiction.
+  \end{itemize}
+\end{itemize}
+
+\subsection{The Case \texorpdfstring{$a_0 = 4$}{a0 = 4} (All \texorpdfstring{$p \ge 5$}{p >= 5})}
+
+Here $n \ge 9$ and $m_1 + 2m_2 + 3m_3 > 4$. By Theorem~\ref{thm:univ}(2), the three partitions $(n-3,2,1)$ ($c=1$), $(n-4,2,2)$ ($c=0$), and $(n-4,1^4)$ ($c=0$) all have $w_p = d_1 - 1 < d_1$ and are valid since $n - 4 \ge 5 \ge 2$. Therefore their characters vanish on $\mu$:
+\begin{align}
+\chi^{(n-3,2,1)}(\mu) &= m_1 h_2(\mu') - h_2(\mu) + h_3(\mu) = 0, \label{eq:a4-21}\\
+\chi^{(n-4,2,2)}(\mu) &= m_2(m_2 - 2) - (m_1 - 1)m_3 + \binom{m_1}{2} - 2\binom{m_1}{3} + 2\binom{m_1}{4} = 0, \label{eq:a4-22}\\
+\chi^{(n-4,1^4)}(\mu) &= h_4(\mu) = 0. \label{eq:a4-1111}
+\end{align}
+Equation~\eqref{eq:a4-22} follows from Lemma~\ref{lem:jt}: $s_{(n-4,2,2)} = h_{n-4} s_{(2,2)} - h_{n-3} s_{(2,1)} + h_{n-2} s_{(1,1)}$ (here all three skew shapes $(2,2)$, $(2,2)/(1) = (2,1)$, and $(2,2)/(1,1) = (1,1)$ happen to be ordinary partitions, with $\chi^{(2,2)}((4),(3,1),(2,2),(2,1,1),(1^4)) = (0,-1,2,0,2)$, $\chi^{(2,1)}((3),(2,1),(1^3)) = (-1,0,2)$, and $\chi^{(1,1)}((2),(1^2)) = (-1,1)$).
+
+From~\eqref{eq:a4-21}, $m_3$ is uniquely determined by $m_1$ (independent of $m_2$):
+\begin{itemize}
+\item $m_1 = 0$:~\eqref{eq:a4-21} gives $-m_3 = 0$, so $m_3 = 0$. Then $2m_2 > 4$ forces $m_2 \ge 3$, and~\eqref{eq:a4-22} yields $m_2(m_2 - 2) \ge 3 > 0$ (Lean: \texttt{a4\_m1\_eq\_0}), contradiction.
+\item $m_1 = 1$:~\eqref{eq:a4-21} gives $1 - m_3 = 0$, so $m_3 = 1$. Then $1 + 2m_2 + 3 > 4$ forces $m_2 \ge 1$, and~\eqref{eq:a4-22} gives $m_2(m_2 - 2) = 0$, forcing $m_2 = 2$ (Lean: \texttt{a4\_m1\_eq\_1\_unique}). Equation~\eqref{eq:a4-1111} then uniquely gives $m_4 = 1$. Thus $(m_1, m_2, m_3, m_4) = (1, 2, 1, 1)$.
+  \begin{itemize}
+  \item If $p \ge 7$, then $5 \in \{a_0+1,\dots,p-1\}$, so $(n-5,1^5)$ and $(n-5,2,1^3)$ are $p$-singular (Lemma~\ref{lem:hooks}(3)). Hence $h_5(\mu) = 0$ and $m_1 h_4(\mu') - h_4(\mu) + h_5(\mu) = h_4(\mu') = 0$. Yet for $(m_1,m_2,m_3,m_4) = (1,2,1,1)$,
+  \[
+  H_{\mu'}(t) = \frac{(1-t^4)(1-t^3)(1-t^2)^2}{1-t} \prod_{c_i \ge 5}(1 - t^{c_i}) = 1 + t - t^2 - 2t^3 - 2t^4 + O(t^5),
+  \]
+  so $h_4(\mu') = -2 \neq 0$, contradiction.
+  \item If $p = 5$, note that $1 + 2(2) + 3(1) + 4(1) = 12 \equiv 2 \pmod 5$, and every remaining part of $\mu$ is at least $5$. To reach $n \equiv 4 \pmod 5$, the remaining parts must sum to at least $7$, so $n \ge 19$ ($d_1 \ge 3$). Hence $n - 7 \ge 12 \ge 4$, and all five partitions
+  \[
+  (n-6,4,1^2),\quad (n-6,3,1^3),\quad (n-7,4,1^3),\quad (n-7,3,2,1^2),\quad (n-7,3,1^4)
+  \]
+  are valid partitions of $n$ with $5$-weight strictly less than $d_1$ (their $5$-weights are $d_1 - 2, d_1 - 1, d_1 - 1, d_1 - 2, d_1 - 2$, respectively: at $d_1 = 3$ the partitions $(13,4,1^2)$, $(13,3,1^3)$, $(12,4,1^3)$, $(12,3,2,1^2)$, and $(12,3,1^4)$ have $5$-weights $1, 2, 2, 1, 1$, and adding $5$ to the first row increases $w_5$ by $1$ since every box in rows $\ge 2$ has hook length at most $6$ and only row~$1$ gains a multiple of $5$). By Pieri's rule,
+  \[
+  s_{(n-7,3,1^3)} s_{(1)} = s_{(n-6,3,1^3)} + s_{(n-7,4,1^3)} + s_{(n-7,3,2,1^2)} + s_{(n-7,3,1^4)}.
+  \]
+  Taking the Hall inner product with $p_\mu$ and adding $\chi^{(n-6,4,1^2)}(\mu)$ gives
+  \[
+  0 = \chi^{(n-6,4,1^2)}(\mu) + \chi^{(n-7,3,1^3)}(\mu \setminus \{1\}).
+  \]
+  By the explicit binomial formulas for $e_{411}$ and $e_{3111}$ derived from Lemma~\ref{lem:jt} in Appendix~\ref{app:polys}, substituting $(m_1,m_2,m_3,m_4) = (1,2,1,1)$ for $\mu$ and $(0,2,1,1)$ for $\mu \setminus \{1\}$ yields
+  \[
+  \chi^{(n-6,4,1^2)}(\mu) = m_6, \qquad \chi^{(n-7,3,1^3)}(\mu \setminus \{1\}) = -2 - m_6.
+  \]
+  Hence their sum is identically $m_6 + (-2 - m_6) = -2 \neq 0$ for all $m_5, m_6 \ge 0$ (Lean: \texttt{a4\_p5\_pieri\_sum\_ne\_zero}), contradiction.
+  \end{itemize}
+\item $m_1 = 2$:~\eqref{eq:a4-21} gives $m_3 = 0$, so $2 + 2m_2 > 4$ forces $m_2 \ge 2$, and~\eqref{eq:a4-22} yields $(m_2 - 1)^2 \ge 1 > 0$ (Lean: \texttt{a4\_m1\_eq\_2}), contradiction.
+\item $m_1 = 3$:~\eqref{eq:a4-21} gives $m_3 = -1 < 0$, contradiction.
+\item $m_1 = 4$:~\eqref{eq:a4-21} gives $m_3 = 0$, so $4 + 2m_2 > 4$ forces $m_2 \ge 1$, and~\eqref{eq:a4-22} yields $m_2(m_2 - 2) = 0$, forcing $m_2 = 2$. Then~\eqref{eq:a4-1111} gives $m_4 = -5 < 0$ (Lean: \texttt{a4\_m1\_eq\_4\_m4\_neg}), contradiction.
+\item $m_1 \ge 5$:~\eqref{eq:a4-21} gives $3m_3 = m_1(m_1 - 2)(m_1 - 4)$. Substituting into~\eqref{eq:a4-22} yields
+\[
+4(m_2 - 1)^2 = m_1^4 - 6m_1^3 + 9m_1^2 - 4m_1 + 4 =: D_4(m_1).
+\]
+However, for all $m_1 \ge 5$,
+\[
+(m_1^2 - 3m_1)^2 - D_4(m_1) = 4m_1 - 4 > 0, \qquad D_4(m_1) - (m_1^2 - 3m_1 - 1)^2 = 2m_1(m_1 - 5) + 3 > 0.
+\]
+Thus $D_4(m_1)$ lies strictly between two consecutive squares and cannot equal $4(m_2 - 1)^2$ (Lean: \texttt{a4\_no\_square\_ge5}), contradiction.
+\end{itemize}
+
+\subsection{The Case \texorpdfstring{$a_0 = 5$}{a0 = 5} (All \texorpdfstring{$p \ge 7$}{p >= 7})}
+
+Here $p \ge 7$, $n \ge 12$, and $m_1 + 2m_2 + 3m_3 + 4m_4 > 5$. By Theorem~\ref{thm:univ}(2), the partitions $(n-3,3)$ ($c=2$), $(n-4,2,2)$ ($c=1$), and $(n-4,2,1^2)$ ($c=1$) all have $w_p = d_1 - 1 < d_1$ and vanish on $\mu$:
+\begin{align}
+6\,\chi^{(n-3,3)}(\mu) &= 6m_3 + 6m_2(m_1 - 1) + m_1(m_1 - 1)(m_1 - 5) = 0, \label{eq:a5-3}\\
+\chi^{(n-4,2,2)}(\mu) &= m_2(m_2 - 2) - (m_1 - 1)m_3 + \binom{m_1}{2} - 2\binom{m_1}{3} + 2\binom{m_1}{4} = 0, \label{eq:a5-22}\\
+\chi^{(n-4,2,1^2)}(\mu) &= m_4 + \frac{m_1^4 - 10m_1^3 + 31m_1^2 - 30m_1}{8} - \frac{m_2(m_1^2 - 3m_1 + m_2 - 1)}{2} = 0. \label{eq:a5-211}
+\end{align}
+\begin{itemize}
+\item If $m_1 \ge 5$, every term in~\eqref{eq:a5-3} is non-negative, forcing $m_1 = 5$ and $m_2 = m_3 = 0$ (Lean: \texttt{a5\_m1\_ge5\_forces\_500}). Then~\eqref{eq:a5-211} yields $m_4 = 0$, so $\sum_{k=1}^4 k m_k = 5 \le 5$, contradicting~\eqref{eq:contra}.
+\item If $m_1 = 4$, then $4(4-1)(4-5) = -12$, so~\eqref{eq:a5-3} gives $6m_3 + 18m_2 = 12$. Its unique non-negative integer solution is $(m_2, m_3) = (0, 2)$ (Lean: \texttt{a5\_m1\_eq4\_forces\_402}). Substituting $(m_1, m_2, m_3) = (4, 0, 2)$ into~\eqref{eq:a5-22} yields
+\[
+\chi^{(n-4,2,2)}(\mu) = 0 - 3 \cdot 2 + \binom{4}{2} - 2\binom{4}{3} + 2\binom{4}{4} = -6 + 6 - 8 + 2 = -6 \neq 0
+\]
+(Lean: \texttt{a5\_m1\_eq4\_eq22\_neg}), a contradiction.
+\item If $m_1 \in \{0, 1, 2, 3\}$, eliminating $m_3$ from~\eqref{eq:a5-3} into~\eqref{eq:a5-22} yields
+\[
+4 m_2^2 + 4(m_1^2 - 2m_1 - 1)m_2 + m_1(m_1 - 1)(m_1 - 2)(m_1 - 5) = 0.
+\]
+For every $m_1 \in \{0, 1, 2, 3\}$ and every $m_2 \ge 3$, the left-hand side is strictly positive (Lean: \texttt{a5\_eq22\_m1\_le3\_bound}). Thus $m_2 \in \{0, 1, 2\}$. Checking all $4 \times 3 = 12$ pairs $(m_1, m_2)$ directly against~\eqref{eq:a5-3}, \eqref{eq:a5-22}, and~\eqref{eq:a5-211} yields precisely six non-negative integer solutions $(m_1,m_2,m_3,m_4)$:
+\[
+(0,0,0,0),\quad (0,1,1,0),\quad (1,0,0,1),\quad (1,2,0,0),\quad (2,0,1,0),\quad (3,1,0,0),
+\]
+every one of which satisfies $\sum_{k=1}^4 k m_k \le 5$, contradicting~\eqref{eq:contra}. This finite enumeration is also certified in Lean (\texttt{a5\_complete\_enum\_eq\_6}, \texttt{a5\_complete\_enum\_sum\_le\_5}).
+\end{itemize}
+
+\subsection{The Case \texorpdfstring{$a_0 = 6$}{a0 = 6} (All \texorpdfstring{$p \ge 7$}{p >= 7})}
+
+Here $p \ge 7$, $n \ge 13$, and $\sum_{k=1}^5 k m_k > 6$. By Theorem~\ref{thm:univ}(2), the six partitions
+\begin{align*}
+&(n-4,3,1)\;(c=2),\qquad (n-5,2,1^3),\;(n-5,2,2,1)\;(c=1), \\
+&(n-6,3,2,1),\;(n-6,2^3),\;(n-6,4,2)\;(c=0)
+\end{align*}
+all have $w_p = d_1 - 1 < d_1$ and are valid since $n - 6 \ge 7 \ge 4$. Write $e_{31}, e_{2111}, e_{221}, e_{321}, e_{222}, e_{42}$ for the corresponding exact character polynomials in $(m_1,\dots,m_5)$ given by Lemma~\ref{lem:jt} (printed verbatim in Appendix~\ref{app:polys} and encoded in Lean as \texttt{e31Int}, \texttt{e2111Int}, \texttt{e221Int}, \texttt{e222Int}, \texttt{e42Int}).
+
+Solving $e_{31} = 0$ linearly for $m_4$ and $e_{2111} = 0$ linearly for $m_5$ gives
+\begin{align}
+m_4 &= \frac{m_1^4 - 10m_1^3 + 4m_1^2 m_2 + 27m_1^2 - 12m_1 m_2 - 18m_1 - 4m_2^2 + 12m_2}{8}, \label{eq:a6-m4}\\
+m_5 &= \frac{m_1^5}{30} - \frac{m_1^4}{2} + \frac{8m_1^3}{3} - 6m_1^2 + \frac{24m_1}{5} + m_2\!\left(-\frac{m_1^3}{3} + 2m_1^2 - \frac{8m_1}{3}\right) + m_3\!\left(\frac{m_1^2 - 3m_1}{2} + m_2\right). \label{eq:a6-m5}
+\end{align}
+Substituting~\eqref{eq:a6-m4} and~\eqref{eq:a6-m5} into $e_{221} = 0$ yields an equation linear in $m_3$:
+\begin{equation}\label{eq:a6-m3}
+3(m_1^2 - 3m_1 + 2m_2)\, m_3 = m_1(m_1 - 1)(m_1 - 2)(m_1^2 - 9m_1 + 2m_2 + 18).
+\end{equation}
+
+\paragraph{Subcase 1: $m_1 \ge 7$.}
+Here $m_1^2 - 3m_1 + 2m_2 \ge 28 > 0$, so we solve~\eqref{eq:a6-m3} for $m_3$. Substituting $m_3, m_4, m_5$ into $-e_{321}$ yields
+\[
+-e_{321} = \frac{45\, m_1(m_1 - 1)(m_1 - 2)\, Q(m_1, m_2)}{90\,(m_1^2 - 3m_1 + 2m_2)^2},
+\]
+where
+\begin{align*}
+Q(m_1, m_2) &= -m_1(m_1 - 6)(m_1 - 3)^2(m_1^2 - 3m_1 + 4) \\
+&\quad + 2(m_1 - 3)(m_1^3 - 11m_1^2 + 20m_1 + 8)m_2 + 4(m_1 - 6)(m_1 - 3)m_2^2 - 8m_2^3.
+\end{align*}
+Setting $m_2 = \frac{m_1(m_1-3)}{2} - u$ (so $2u \le m_1(m_1-3)$ since $m_2 \ge 0$), we obtain $Q(m_1, m_2) = 8\, q(m_1, u)$ where
+\[
+q(m_1, u) = u^3 - (m_1 - 3)(m_1 + 3)u^2 + (m_1 - 3)(5m_1^2 - 14m_1 - 2)u - m_1(m_1 - 3)^2(m_1^2 - 2m_1 - 4).
+\]
+We prove $q(m_1, u) < 0$ for all integers $m_1 \ge 7$ and all $u$ with $2u \le m_1(m_1-3)$:
+\begin{itemize}
+\item If $u \le 0$, then every term of $q(m_1, u)$ is non-positive and the constant term is strictly negative (Lean: \texttt{a6\_q\_neg\_u\_le\_zero}).
+\item If $u > 0$, then $2u \le m_1(m_1 - 3)$ implies $2u^3 \le m_1(m_1 - 3)u^2$, and hence
+\[
+2q(m_1, u) \le -A_2 u^2 + 2Bu - 2C,
+\]
+where $A_2 = (m_1 - 3)(m_1 + 6) > 0$, $B = (m_1 - 3)(5m_1^2 - 14m_1 - 2)$, and $C = m_1(m_1 - 3)^2(m_1^2 - 2m_1 - 4)$. Multiplying by $A_2$ gives $A_2(-A_2 u^2 + 2Bu - 2C) = -(A_2 u - B)^2 + (m_1 - 3)^2 D(m_1)$, where
+\[
+D(m_1) = -2m_1^5 + 23m_1^4 - 84m_1^3 + 128m_1^2 - 88m_1 + 4.
+\]
+Writing $m_1 = 7 + x$ with $x \ge 0$ gives
+\[
+D(7 + x) = -2x^5 - 47x^4 - 420x^3 - 1734x^2 - 3098x - 1543 < 0
+\]
+(Lean: \texttt{a6\_D\_shift\_neg}, \texttt{a6\_D\_neg\_ge7}, \texttt{a6\_q\_neg\_u\_pos}). Hence $q(m_1, u) < 0$, so $e_{321} > 0$, a contradiction.
+\end{itemize}
+
+\paragraph{Subcase 2: $0 \le m_1 \le 6$ and $m_1^2 - 3m_1 + 2m_2 = 0$ (degenerate).}
+The only non-negative integer solutions are $(m_1, m_2) \in \{(0,0), (1,1), (2,1), (3,0)\}$. In all four cases,~\eqref{eq:a6-m5} yields $m_5 = 0$ identically (independent of $m_3$):
+\begin{itemize}
+\item $(0,0)$: $m_4 = 0$, $e_{222} = m_3(m_3 - 2) = 0 \implies m_3 \in \{0,2\} \implies \sum_{k=1}^5 km_k \le 6$ (Lean: \texttt{a6\_deg\_00}).
+\item $(1,1)$: $m_4 = 0$, $e_{222} = (m_3 - 1)^2 = 0 \implies m_3 = 1 \implies \sum_{k=1}^5 km_k = 6$ (Lean: \texttt{a6\_deg\_11}).
+\item $(2,1)$: $m_4 = 1$, $e_{42} = 2 \neq 0$ identically (Lean: \texttt{a6\_deg\_21\_killed}).
+\item $(3,0)$: $m_4 = 0$, $e_{222} = (m_3 - 1)(m_3 + 1) = 0 \implies m_3 = 1 \implies \sum_{k=1}^5 km_k = 6$ (Lean: \texttt{a6\_deg\_30}).
+\end{itemize}
+
+\paragraph{Subcase 3: $0 \le m_1 \le 6$ and $m_1^2 - 3m_1 + 2m_2 \neq 0$ (non-degenerate).}
+For each $m_1 \in \{0,\dots,6\}$, equation~\eqref{eq:a6-m4} is a concave quadratic in $m_2$ whose non-negativity $8m_4 \ge 0$ determines the exact integer range for $m_2$:
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$m_1$ & $8m_4$ from~\eqref{eq:a6-m4} & Allowed $m_2 \in \mathbb{Z}_{\ge 0}$ & Surviving tuples ($\sum > 6$) \\
+\midrule
+$0$ & $-4m_2(m_2 - 3)$ & $0$ to $3$ & $1$ \\
+$1$ & $-4m_2(m_2 - 1)$ & $0$ to $1$ & $0$ \\
+$2$ & $-4(m_2 - 2)(m_2 + 1)$ & $0$ to $2$ & $0$ \\
+$3$ & $-4m_2(m_2 - 3)$ & $0$ to $3$ & $3$ \\
+$4$ & $-4(m_2 - 1)(m_2 - 6)$ & $1$ to $6$ & $3$ \\
+$5$ & $-4(m_2^2 - 13m_2 + 10)$ & $1$ to $12$ & $4$ \\
+$6$ & $-4m_2(m_2 - 21)$ & $0$ to $21$ & $7$ \\
+\midrule
+Total & & ($m_2 \ge 22$ gives $8m_4 < 0$) & $18$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, $m_2 \ge 22$ always gives $8m_4 < 0$ (Lean: \texttt{a6\_m4\_neg\_of\_m2\_ge\_22}). Exhaustively looping over $m_1 \in \{0,\dots,6\}$ and $m_2 \in \{0,\dots,21\}$, computing $m_4$ from~\eqref{eq:a6-m4}, $m_3$ from~\eqref{eq:a6-m3}, and $m_5$ from~\eqref{eq:a6-m5} (retaining only tuples with $m_1^2 - 3m_1 + 2m_2 \neq 0$, $m_3, m_4, m_5 \in \mathbb{Z}_{\ge 0}$, and $\sum_{k=1}^5 k m_k > 6$), yields precisely the $18$ tuples listed in Table~\ref{tab:a6nondeg} (certified by Lean kernel computation in \texttt{a6\_complete\_enum\_eq\_18}). Every one of these $18$ tuples satisfies $e_{31} = e_{2111} = e_{221} = 0$ and fails either $e_{222} = 0$ or $e_{42} = 0$ (Lean: \texttt{a6\_nondeg\_all\_killed}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The $18$ non-degenerate solutions $(m_1,m_2,m_3,m_4,m_5)$ with $0 \le m_1 \le 6$ and $\sum_{k=1}^5 k m_k > 6$ for $a_0 = 6$, each eliminated by $(n-6,2^3)$ or $(n-6,4,2)$.}\label{tab:a6nondeg}
+\begin{tabular}{ccccccc}
+\toprule
+$(m_1,m_2,m_3,m_4,m_5)$ & $\sum_{k=1}^5 km_k$ & Killer & Value & $(m_1,m_2,m_3,m_4,m_5)$ & $\sum_{k=1}^5 km_k$ & Killer / Value \\
+\midrule
+$(0,2,0,1,0)$ & $8$ & $(n-6,2^3)$ & $-2$ & $(5,7,10,16,84)$ & $533$ & $(n-6,2^3)$ / $-27$ \\
+$(3,1,2,1,3)$ & $30$ & $(n-6,4,2)$ & $-6$ & $(5,10,12,10,129)$ & $746$ & $(n-6,2^3)$ / $140$ \\
+$(3,2,2,1,6)$ & $47$ & $(n-6,2^3)$ & $-5$ & $(6,1,4,10,24)$ & $180$ & $(n-6,2^3)$ / $54$ \\
+$(3,3,2,0,9)$ & $60$ & $(n-6,2^3)$ & $-6$ & $(6,3,10,27,72)$ & $510$ & $(n-6,2^3)$ / $84$ \\
+$(4,2,2,2,8)$ & $62$ & $(n-6,2^3)$ & $-4$ & $(6,6,16,45,144)$ & $966$ & $(n-6,4,2)$ / $-720$ \\
+$(4,4,4,3,24)$ & $156$ & $(n-6,2^3)$ & $-14$ & $(6,9,20,54,216)$ & $1380$ & $(n-6,2^3)$ / $-82$ \\
+$(4,6,5,0,40)$ & $231$ & $(n-6,2^3)$ & $15$ & $(6,11,22,55,264)$ & $1634$ & $(n-6,2^3)$ / $-44$ \\
+$(5,3,5,10,24)$ & $186$ & $(n-6,4,2)$ & $-120$ & $(6,15,25,45,360)$ & $2091$ & $(n-6,2^3)$ / $495$ \\
+$(5,5,8,15,54)$ & $369$ & $(n-6,2^3)$ & $-27$ & $(6,21,28,0,504)$ & $2652$ & $(n-6,2^3)$ / $3234$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This completes the proof of Theorem~\ref{thm:res6}. $\square$
+
+\section{Proof of Theorem~\ref{thm:p57} and Concluding Remarks}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p57}]
+For $p = 5$, every integer $n \ge 0$ satisfies $a_0 = n \bmod 5 \in \{0,1,2,3,4\} \subseteq \{0,\dots,6\}$. For $p = 7$, every integer $n \ge 0$ satisfies $a_0 = n \bmod 7 \in \{0,1,2,3,4,5,6\}$. Hence Theorem~\ref{thm:res6} proves Conjecture~1.8 of~\cite{Morotti2016} unconditionally for $p = 5$ and for $p = 7$ across all $n \ge 0$. In the proof of Theorem~1.9 in~\cite{Morotti2016} (\emph{J.\ Algebra} \textbf{450}, pp.~358 to 359), for any fixed prime $p \ge 5$, Morotti proves by induction on $t$ (applying Conjecture~1.8 at smaller scaled sizes $d_{t-1}$ via a core-quotient construction together with Theorems~3.1, 3.2, and Lemma~3.7 of~\cite{Morotti2016}) that Conjecture~1.8 for all $n \ge 0$ implies Conjecture~1.7 for all $n \ge 0$. The converse holds because every partition of $p$-adic type satisfies $\sum_{c_i < a_0} c_i \le \sum_{c_i < p} c_i = a_0$.
+\end{proof}
+
+As an independent computational sanity check, \texttt{verify\_zero\_float.py} reproduces Morotti's published tables for $p = 2$ ($n < 8$, non-$2$-adic $2$-vanishing partitions $(1,1)$, $(2,1,1)$, $(4,1,1)$) and $p = 3$ ($n < 9$, eight non-$3$-adic $3$-vanishing partitions), and exhaustively verifies via the Murnaghan-Nakayama rule that all $968$ candidate non-$5$-adic partitions for $p = 5$, $n \le 20$ and all $295$ candidate non-$7$-adic partitions for $p = 7$, $n \le 16$ (passing $\sum_{c_i \ge p} c_i < d_1 p$ and $\sum_{c_i < a_0} c_i > a_0$) fail to be $p$-vanishing.
+
+\appendix
+
+\section{Explicit Character Polynomials and Verification Scope}\label{app:polys}
+
+\subsection{Exact Binomial Expansions for Sections~3.3 and~3.5}
+
+By Lemma~\ref{lem:jt}, every character polynomial $\chi^{(n-b,\gamma)}(\mu)$ expands uniquely in the binomial basis $\prod_i \binom{m_i}{r_i}$ (here $m_i = m_i(\mu)$). We print the exact formulas used in the exceptional $p = 5, a_0 = 4$ argument (Section~3.3) and in the $a_0 = 6$ elimination (Section~3.5), allowing direct hand verification of every substitution:
+
+\begin{align*}
+e_{411} &= -m_3 + m_6 - m_1 m_2 + m_1 m_3 + m_2 m_3 + \binom{m_3}{2} - \binom{m_1}{3} + 2\binom{m_1}{2}m_2 \\
+&\quad + 2m_1\binom{m_2}{2} - 2\binom{m_2}{3} - \binom{m_1}{2}m_3 - m_1 m_2 m_3 + 4\binom{m_1}{4} - 2\binom{m_1}{3}m_2 \\
+&\quad - 2\binom{m_1}{2}\binom{m_2}{2} + \binom{m_1}{3}m_3 - 10\binom{m_1}{5} + 2\binom{m_1}{4}m_2 + 10\binom{m_1}{6},\\[4pt]
+e_{3111} &= m_2 - m_6 + \binom{m_1}{2} - m_1 m_2 - 2\binom{m_2}{2} - m_2 m_3 + \binom{m_3}{2} - 3\binom{m_1}{3} \\
+&\quad + 2m_1\binom{m_2}{2} + 2\binom{m_2}{3} - \binom{m_1}{2}m_3 + m_1 m_2 m_3 + 6\binom{m_1}{4} + 2\binom{m_1}{3}m_2 \\
+&\quad - 2\binom{m_1}{2}\binom{m_2}{2} + \binom{m_1}{3}m_3 - 10\binom{m_1}{5} - 2\binom{m_1}{4}m_2 + 10\binom{m_1}{6}.
+\end{align*}
+Evaluating $e_{411}$ at $(m_1,m_2,m_3,m_4) = (1,2,1,1)$ leaves seven nonzero terms:
+\[
+e_{411} = -1 + m_6 - 2 + 1 + 2 + 2 - 2 = m_6.
+\]
+Evaluating $e_{3111}$ at $(m_1,m_2,m_3,m_4) = (0,2,1,1)$ leaves four nonzero terms:
+\[
+e_{3111} = 2 - m_6 - 2 - 2 = -2 - m_6.
+\]
+Hence $e_{411}(\mu) + e_{3111}(\mu \setminus \{1\}) = m_6 + (-2 - m_6) = -2 \neq 0$ for all $m_5, m_6 \ge 0$.
+
+For $a_0 = 6$ (Section~3.5), the six character polynomials are all independent of $m_6$:
+\begin{align*}
+e_{31} &= m_2 - m_4 + \binom{m_1}{2} - m_1 m_2 - \binom{m_2}{2} - 3\binom{m_1}{3} + \binom{m_1}{2}m_2 + 3\binom{m_1}{4},\\
+e_{2111} &= m_1 - m_5 - 2\binom{m_1}{2} - m_1 m_2 - m_1 m_3 + m_2 m_3 + 3\binom{m_1}{3} + 2\binom{m_1}{2}m_2 \\
+&\quad + \binom{m_1}{2}m_3 - 4\binom{m_1}{4} - 2\binom{m_1}{3}m_2 + 4\binom{m_1}{5},\\
+e_{221} &= m_2 - m_4 - \binom{m_1}{2} - m_1 m_2 - \binom{m_2}{2} + m_1 m_3 - m_2 m_3 + m_1 m_4 + 3\binom{m_1}{3} \\
+&\quad + \binom{m_1}{2}m_2 + m_1\binom{m_2}{2} - \binom{m_1}{2}m_3 - 5\binom{m_1}{4} - \binom{m_1}{3}m_2 + 5\binom{m_1}{5},\\
+e_{321} &= m_3 - m_5 - m_1 m_3 - 2\binom{m_3}{2} + m_1 m_5 - 2\binom{m_1}{3} + 2\binom{m_1}{2}m_3 \\
+&\quad + 8\binom{m_1}{4} - 2\binom{m_1}{3}m_3 - 16\binom{m_1}{5} + 16\binom{m_1}{6},\\
+e_{222} &= -m_3 + m_4 + m_1 m_2 - \binom{m_2}{2} + m_2 m_3 + 2\binom{m_3}{2} - m_1 m_4 - m_2 m_4 - \binom{m_1}{3} \\
+&\quad - \binom{m_1}{2}m_2 - m_1\binom{m_2}{2} + 3\binom{m_2}{3} + \binom{m_1}{2}m_3 - m_1 m_2 m_3 + \binom{m_1}{2}m_4 \\
+&\quad + 3\binom{m_1}{4} + \binom{m_1}{3}m_2 + \binom{m_1}{2}\binom{m_2}{2} - \binom{m_1}{3}m_3 - 5\binom{m_1}{5} - \binom{m_1}{4}m_2 + 5\binom{m_1}{6},\\
+e_{42} &= -m_4 + m_5 - \binom{m_2}{2} + m_1 m_4 + m_2 m_4 - m_1 m_5 + \binom{m_1}{2}m_2 - m_1\binom{m_2}{2} \\
+&\quad + 3\binom{m_2}{3} - \binom{m_1}{2}m_4 + 3\binom{m_1}{4} - 3\binom{m_1}{3}m_2 + \binom{m_1}{2}\binom{m_2}{2} \\
+&\quad - 9\binom{m_1}{5} + 3\binom{m_1}{4}m_2 + 9\binom{m_1}{6}.
+\end{align*}
+
+\subsection{Supplementary Verification Artifacts}
+
+The accompanying MIT-licensed repository\par\noindent\url{https://github.com/lluiseriksson/morotti-p-vanishing-symmetric}\par\noindent (LF line endings, verified by \texttt{SHA256SUMS}) provides four supplementary script layers:
+\begin{itemize}
+\item \texttt{verify\_zero\_float.py} (AST check counts $(0, 0, 0)$ for float literals, \texttt{float}/\texttt{eval}/\texttt{evalf}/\texttt{N} calls, and floating-point imports; uses exact integers, \texttt{Fraction}, and \texttt{sympy.Integer}): checks Morotti's $p=2,3$ base tables, $927$ shifted-beta $p$-weight checks, $28$ Frobenius-rank-2 generating function checks, $18$ Giambelli rectangle checks, $387$ exact piecewise near-hook weight checks (including $w_5(6,2,1^4)=0$), the extended series $F_\mu(t)$ factorization (including $\mu = (5)$), all symbolic Jacobi-Trudi identities for $a_0 \in \{4,5,6\}$, the $p=5, a_0=4$ Pieri sum $-2$, the $a_0=5, m_1=4$ repair $(4,0,2) \mapsto -6$, all $4$ degenerate and $18$ non-degenerate $a_0=6$ cases (with exact $m_2$ ranges), and exhaustive Murnaghan-Nakayama sweeps ($968$ candidates for $p=5, n \le 20$; $295$ candidates for $p=7, n \le 16$).
+\item \texttt{hp\_check.py} (50-digit \texttt{mpmath}, \emph{numerical corroboration only}): checks the $a_0 = 4$ consecutive-square squeeze for $5 \le m_1 < 250$ (gap times $m_1$ at $m_1 = 10^6$ is $-2.00000400001$), the $a_0 = 6$ discriminant $D(m_1) < 0$ and quadratic vertex bound for $7 \le m_1 < 200$ ($D(7) = -1543$), and the asymptotic leading coefficient $-(1-2t)^2(1+2t)$ of $Q(m_1, t m_1^2)/m_1^6$.
+\item \texttt{tests/test\_morotti.py}: $12$ unit tests passing under \texttt{pytest -W error}.
+\item \texttt{check\_tex\_parity.py}: parses Table~\ref{tab:a6nondeg}, Table~\ref{tab:lean}, and numerical counts in this manuscript against \texttt{results/summary.json} and \texttt{lean/AuditAxioms.lean}.
+\end{itemize}
+
+\subsection{Pure-\texttt{Init} Lean 4.36.0 Formalization Scope}
+
+The module \texttt{lean/MorottiPVanishing.lean} builds under Lean~4.36.0 with zero Mathlib dependency, \texttt{warningAsError = true}, zero \texttt{sorry}, and zero \texttt{native\_decide}, and passes \texttt{lake env leanchecker --fresh MorottiPVanishing}. Table~\ref{tab:lean} lists all $35$ audited declarations from \texttt{lean/AuditAxioms.lean} with their exact variable types ($\mathbb{N}$ vs.\ $\mathbb{Z}$) and hypotheses; every declaration depends only on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Note explicitly that Lean certifies these elementary integer, binomial, polynomial, and finite-enumeration lemmas rather than the full character-theoretic Theorems~\ref{thm:univ} to~\ref{thm:p57} (whose representation-theoretic steps are proved analytically in Sections~2 to~4).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Exact types, hypotheses, and axioms of all $35$ audited Pure-\texttt{Init} Lean~4.36.0 declarations in \texttt{MorottiPVanishing}.}\label{tab:lean}
+\begin{tabular}{@{}lp{8.6cm}l@{}}
+\toprule
+Declaration & Exact formalized statement ($\mathbb{N}$ uses truncated subtraction) & Axioms \\
+\midrule
+\texttt{chooseNat\_mul\_succ} & $\forall n,k \in \mathbb{N},\; (k+1)\binom{n}{k+1} = (n - k)\binom{n}{k}$ & P, C, Q \\
+\texttt{chooseNat\_pos} & $\forall n,k \in \mathbb{N},\; k \le n \implies 0 < \binom{n}{k}$ & P, Q \\
+\texttt{odd\_a0\_binom\_step\_pos} & $\forall n,j \in \mathbb{N},\; 1 \le j,\, 2j \le n \implies \binom{n}{j} > \binom{n}{j-1}$ & P, C, Q \\
+\texttt{shifted\_beta\_unique\_mult} & $\forall d_1,p,r \in \mathbb{N},\; 1 \le d_1,\, 0 < p,\, 0 < r < 2p \implies (p \mid (d_1-1)p+r \leftrightarrow r = p)$ & P, C, Q \\
+\texttt{smallest\_part\_hook\_neg} & $\forall s \in \mathbb{N},\; 2 \le s \implies (1 : \mathbb{Z}) - s < 0$ & P, Q \\
+\texttt{frob2\_rect\_pos} & $\forall m_s,m_{s+1} \in \mathbb{N},\; 3 \le m_s \implies (m_s:\mathbb{Z})(m_s - 2) + m_{s+1} \ge 3$ & P, C, Q \\
+\texttt{a2\_impossible} & $\forall m_1 \in \mathbb{N},\; 3 \le m_1 \implies -((m_1:\mathbb{Z}) - 2) \neq 0$ & P, Q \\
+\texttt{a3\_m1\_zero} & $\forall m_2,m_3 \in \mathbb{N},\; 2 \le m_2 \implies -((m_2:\mathbb{Z}) - 1) - m_3 < 0$ & P, Q \\
+\texttt{a3\_m1\_ge4} & $\forall m_1 \in \mathbb{N},\; 4 \le m_1 \implies -((m_1:\mathbb{Z}) - 1)(m_1 - 3) < 0$ & P, C, Q \\
+\texttt{a4\_four\_disc\_upper} & $\forall m_1 \in \mathbb{Z},\; 2 \le m_1 \implies D_4(m_1) < (m_1^2 - 3m_1)^2$ & P, C, Q \\
+\texttt{a4\_four\_disc\_lower} & $\forall m_1 \in \mathbb{Z},\; 5 \le m_1 \implies (m_1^2 - 3m_1 - 1)^2 < D_4(m_1)$ & P, C, Q \\
+\texttt{a4\_no\_square\_ge5} & $\forall m_1,k \in \mathbb{Z},\; 5 \le m_1 \implies k^2 \neq D_4(m_1)$ & P, C, Q \\
+\texttt{a4\_m1\_eq\_0} & $\forall m_2 \in \mathbb{N},\; 3 \le m_2 \implies (m_2:\mathbb{Z})(m_2 - 2) \ge 3$ & P, C, Q \\
+\texttt{a4\_m1\_eq\_2} & $\forall m_2 \in \mathbb{N},\; 2 \le m_2 \implies ((m_2:\mathbb{Z}) - 1)^2 \ge 1$ & P, Q \\
+\texttt{a4\_m1\_eq\_1\_unique} & $\forall m_2 \in \mathbb{N},\; 1 + 2m_2 + 3 > 4,\, (m_2:\mathbb{Z})(m_2 - 2) = 0 \implies m_2 = 2$ & P, Q \\
+\texttt{a4\_m1\_eq\_4\_m4\_neg} & $(1:\mathbb{Z})\cdot 0 - 2\cdot 3 + 1 + 0 = -5$ & none \\
+\texttt{a4\_p5\_pieri\_sum\_ne\_zero} & $\forall m_6 \in \mathbb{Z},\; m_6 + (-2 - m_6) \neq 0$ & P, Q \\
+\texttt{a5\_m1\_ge5\_forces\_500} & $\forall m_1,m_2,m_3 \in \mathbb{N},\; 5 \le m_1,\, 6m_3+6m_2(m_1-1)+m_1(m_1-1)(m_1-5)=0 \implies (m_1,m_2,m_3)=(5,0,0)$ & P, Q \\
+\texttt{a5\_m1\_eq4\_forces\_402} & $\forall m_2,m_3 \in \mathbb{N},\; 6m_3 + 18m_2 = 12 \implies m_2 = 0 \land m_3 = 2$ & P, C, Q \\
+\texttt{a5\_m1\_eq4\_eq22\_neg} & $(0:\mathbb{Z}) - 3\cdot 2 + 6 - 8 + 2 \neq 0$ & none \\
+\texttt{a5\_complete\_enum\_eq\_6} & $\texttt{a5Solutions} = [(0,0,0,0),(0,1,1,0),(1,0,0,1),$ $(1,2,0,0),(2,0,1,0),(3,1,0,0)]$ & P, C, Q \\
+\texttt{a5\_complete\_enum\_sum\_le\_5} & Every $(m_1,m_2,m_3,m_4) \in \texttt{a5Solutions}$ satisfies $m_1+2m_2+3m_3+4m_4 \le 5$ & P, C, Q \\
+\texttt{a5\_eq22\_m1\_le3\_bound} & $\forall m_1,m_2 \in \mathbb{Z},\; 0 \le m_1 \le 3,\, 3 \le m_2 \implies 4\mathrm{eq}_{22}(m_1,m_2) > 0$ & P, C, Q \\
+\texttt{a6\_D\_shift\_neg} & $\forall x \in \mathbb{Z},\; 0 \le x \implies -2x^5-47x^4-420x^3-1734x^2-3098x-1543 < 0$ & P, Q \\
+\texttt{a6\_D\_neg\_ge7} & $\forall m_1 \in \mathbb{Z},\; 7 \le m_1 \implies D(m_1) < 0$ & P, C, Q \\
+\texttt{a6\_q\_neg\_u\_le\_zero} & $\forall m_1,u \in \mathbb{Z},\; 7 \le m_1,\, u \le 0 \implies q(m_1,u) < 0$ & P, C, Q \\
+\texttt{a6\_q\_neg\_u\_pos} & $\forall m_1,u \in \mathbb{Z},\; 7 \le m_1,\, 0 < u,\, 2u \le m_1(m_1-3) \implies q(m_1,u) < 0$ & P, C, Q \\
+\texttt{a6\_deg\_00} & $\forall m_3 \in \mathbb{N},\; (m_3:\mathbb{Z})(m_3 - 2) = 0 \implies 3m_3 \le 6$ & P, Q \\
+\texttt{a6\_deg\_11} & $\forall m_3 \in \mathbb{N},\; ((m_3:\mathbb{Z}) - 1)^2 = 0 \implies 1 + 2 + 3m_3 \le 6$ & P, Q \\
+\texttt{a6\_deg\_21\_killed} & $(2 : \mathbb{Z}) \neq 0$ & none \\
+\texttt{a6\_deg\_30} & $\forall m_3 \in \mathbb{N},\; ((m_3:\mathbb{Z}) - 1)(m_3 + 1) = 0 \implies 3 + 3m_3 \le 6$ & P, Q \\
+\texttt{a6\_nondeg\_table\_len} & $\texttt{a6NondegTuples.length} = 18$ & none \\
+\texttt{a6\_nondeg\_all\_killed} & Every tuple in \texttt{a6NondegTuples} satisfies $e_{31}=e_{2111}=e_{221}=0 \land (e_{222}\neq 0 \lor e_{42}\neq 0)$ & P, C, Q \\
+\texttt{a6\_m4\_neg\_of\_m2\_ge\_22} & $\forall m_1,m_2 \in \mathbb{Z},\; 0 \le m_1 \le 6,\, 22 \le m_2 \implies 8m_4(m_1,m_2) < 0$ & P, C, Q \\
+\texttt{a6\_complete\_enum\_eq\_18} & $\texttt{a6EnumeratedNondeg} = \texttt{a6NondegTuples}$ (loops $0\le m_1\le 6$, $0\le m_2\le 21$) & P, C, Q \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\scriptsize Legend: P = \texttt{propext}, C = \texttt{Classical.choice}, Q = \texttt{Quot.sound}, none = no axioms.}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{GarsiaGoupil2009} A.~M.~Garsia and A.~Goupil, Character polynomials, their $q$-analogs and the Kronecker product, \emph{Electron.\ J.\ Combin.} \textbf{16}(2) (2009), R19.
+\bibitem{Macdonald1971} I.~G.~Macdonald, On the degrees of the irreducible representations of symmetric groups, \emph{Bull.\ London Math.\ Soc.} \textbf{3} (1971), 189 to 192.
+\bibitem{MNO2000} G.~Malle, G.~Navarro, and J.~B.~Olsson, Zeros of characters of finite groups, \emph{J.\ Group Theory} \textbf{3} (2000), 353 to 368.
+\bibitem{Morotti2011} L.~Morotti, \emph{Zeros of characters of symmetric groups}, Master's thesis, University of Copenhagen (2011), Condition~77 and Theorem~80.
+\bibitem{Morotti2015} L.~Morotti, Vanishing classes for $p$-singular characters of symmetric groups, \emph{J.\ Algebra} \textbf{422} (2015), 334 to 340 (arXiv:1404.0220).
+\bibitem{Morotti2016} L.~Morotti, $p$-vanishing conjugacy classes of symmetric groups, \emph{J.\ Algebra} \textbf{450} (2016), 349 to 383 (arXiv:1409.8108v2).
+\end{thebibliography}
+
+\end{document}
