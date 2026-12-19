@@ -69,7 +69,7 @@ for m1_str, (lo, hi) in DATA["a0_6"]["m2_ranges"].items():
     assert range_str in TEX, f"Missing m2 range {range_str} for m1={m1_str}"
 
 # 7. Check prior-art citations exist
-for key in ("Morotti2011", "Morotti2015", "Morotti2016", "GarsiaGoupil2009", "Macdonald1971", "MNO2000"):
+for key in ("Morotti2011", "Morotti2015", "Morotti2016", "GarsiaGoupil2009", "Macdonald1971", "Macdonald1995", "MNO2000"):
     assert f"\\bibitem{{{key}}}" in TEX, f"Missing citation {key}"
 
 # 8. Verify no hardcoded 40-char git commit SHAs in paper/main.tex
